@@ -8,6 +8,8 @@ Tailscale daemon has, plus a tray icon for the everyday ones.
 
 ![Tailnet showing a synthetic tailnet on the map](docs/screenshot-map.png)
 
+![Devices page](docs/screenshot-devices.png)
+
 - **Map**: the world as a dot grid, DERP relay regions as beacons, and every device
   grouped around the region it calls home. Ice lines are direct WireGuard paths, dashed
   amber lines are relayed. Drag to pan, scroll to zoom, double-click to re-centre.

@@ -44,7 +44,7 @@ export function Section({ title, hint, children }: { title?: string; hint?: Reac
 export function Row({ label, description, children, onClick }: { label: ReactNode; description?: ReactNode; children?: ReactNode; onClick?: () => void }) {
   return (
     <div
-      className={`flex min-h-14 items-center justify-between gap-6 px-4 py-3 ${onClick ? "cursor-pointer hover:bg-white/[0.03]" : ""}`}
+      className={`flex min-h-14 items-center justify-between gap-6 px-4 py-3 ${onClick ? "cursor-pointer hover-lift" : ""}`}
       onClick={onClick}
     >
       <div className="min-w-0">

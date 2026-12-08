@@ -60,7 +60,7 @@ function DeviceRow({ p, onShow, self }: { p: PeerStatus; onShow(id: string): voi
       tabIndex={0}
       onClick={() => onShow(p.ID)}
       onKeyDown={(e) => e.key === "Enter" && onShow(p.ID)}
-      className="grid cursor-pointer grid-cols-[minmax(0,1fr)_9rem_minmax(0,17rem)] items-center gap-4 px-4 py-3 hover:bg-white/[0.035]"
+      className="grid cursor-pointer grid-cols-[minmax(0,1fr)_9rem_minmax(0,17rem)] items-center gap-4 px-4 py-3 hover-lift"
     >
       <div className="flex min-w-0 items-center gap-3">
         <span className={`size-2 shrink-0 rounded-full ${p.Online || self ? (p.CurAddr || self ? "bg-ice" : "bg-amber") : "border border-slate"}`} />

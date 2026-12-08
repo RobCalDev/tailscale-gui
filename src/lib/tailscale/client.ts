@@ -172,10 +172,10 @@ export async function ping(target: string, count: number): Promise<PingReply[]> 
 export const whois = (ip: string): Promise<Whois> => json("whois", "--json", ip);
 export const serveStatus = (): Promise<ServeStatus | null> => json("serve", "status", "--json");
 export const serveAdd = (target: string | number): Promise<void> => run("serve", "--bg", "--https=443", String(target));
-export const serveRemove = (): Promise<void> => run("serve", "--https=443", "off");
+export const serveRemove = (port: number | string = 443): Promise<void> => run("serve", `--https=${port}`, "off");
 export const serveReset = (): Promise<void> => run("serve", "reset");
 export const funnelAdd = (port: number): Promise<void> => run("funnel", "--bg", String(port));
-export const funnelRemove = (): Promise<void> => run("funnel", "--https=443", "off");
+export const funnelRemove = (port: number | string = 443): Promise<void> => run("funnel", `--https=${port}`, "off");
 
 export async function fileTargets(): Promise<FileTarget[]> {
   return (await exec(["file", "cp", "--targets"])).split(/\r?\n/).flatMap((line): FileTarget[] => {

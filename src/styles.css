@@ -67,9 +67,11 @@ input, textarea, [data-selectable] { user-select: text; }
     inset 0 0 0 1px rgb(255 255 255 / 0.06),
     0 24px 60px -20px rgb(0 0 0 / 0.6);
 }
-/* A quieter well inside a sheet, for groups of rows. */
+/* A quieter well inside a sheet, for groups of rows.
+   Translucent fills are painted as background-image, never background-color: liquid glass
+   picks light or dark glass from the first ancestor background-color and ignores its alpha. */
 .well {
-  background: rgb(255 255 255 / 0.035);
+  background-image: linear-gradient(rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.035));
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
 }
 
@@ -83,3 +85,5 @@ input, textarea, [data-selectable] { user-select: text; }
 @media (prefers-reduced-motion: reduce) {
   .sheet-in { animation: none; }
 }
+
+.hover-lift:hover { background-image: linear-gradient(rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.035)); }
