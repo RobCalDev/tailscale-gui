@@ -35,7 +35,7 @@ export default function App() {
   const ts = useTailscale();
   const world = useWorld();
   const latency = useMemo(() => latencyByCode(world), [world]);
-  const [page, setPage] = useState<Page>("map");
+  const [page, setPage] = useState<Page>(() => (new URLSearchParams(location.search).get("page") as Page) || "map");
   const [selected, setSelected] = useState<string | null>(null);
 
   useEffect(() => {

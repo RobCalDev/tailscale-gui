@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
 import type { PeerStatus, TailscaleSnapshot } from "@/lib/tailscale";
-import { Copy, Empty, Icon, Section, Sheet, Tag, bytes, connection, ipv4, shortName } from "@/ui/kit";
+import { Copy, Empty, Icon, Section, Sheet, Tag, bytes, connection, ipv4, osName, shortName } from "@/ui/kit";
 
 /* Every device on the tailnet, online first. A row opens the device on the map. */
 export function Devices({ ts, onShow }: { ts: TailscaleSnapshot; onShow(id: string): void }) {
@@ -60,13 +60,13 @@ function DeviceRow({ p, onShow, self }: { p: PeerStatus; onShow(id: string): voi
       tabIndex={0}
       onClick={() => onShow(p.ID)}
       onKeyDown={(e) => e.key === "Enter" && onShow(p.ID)}
-      className="grid cursor-pointer grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 hover:bg-white/[0.035]"
+      className="grid cursor-pointer grid-cols-[minmax(0,1fr)_9rem_minmax(0,17rem)] items-center gap-4 px-4 py-3 hover:bg-white/[0.035]"
     >
       <div className="flex min-w-0 items-center gap-3">
         <span className={`size-2 shrink-0 rounded-full ${p.Online || self ? (p.CurAddr || self ? "bg-ice" : "bg-amber") : "border border-slate"}`} />
         <div className="min-w-0">
           <div className={`truncate text-body font-medium ${p.Online || self ? "" : "text-mist"}`}>{shortName(p)}</div>
-          <div className="truncate text-caption text-slate">{p.OS}{p.Tags?.length ? ` · ${p.Tags.map((t) => t.replace(/^tag:/, "")).join(", ")}` : ""}</div>
+          <div className="truncate text-caption text-slate">{osName(p.OS)}{p.Tags?.length ? ` · ${p.Tags.map((t) => t.replace(/^tag:/, "")).join(", ")}` : ""}</div>
         </div>
       </div>
       <Copy value={ipv4(p)} className="justify-self-start" />

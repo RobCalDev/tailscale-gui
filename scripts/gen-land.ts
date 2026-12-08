@@ -6,7 +6,7 @@ import { MAP_H, MAP_W, projection } from "../src/map/projection.ts";
 
 const topo = JSON.parse(readFileSync("node_modules/world-atlas/land-110m.json", "utf8"));
 const land = feature(topo, topo.objects.land);
-const STEP = 6.5;
+const STEP = 4.4;
 const dots: number[] = [];
 for (let y = STEP / 2; y < MAP_H; y += STEP) {
   const row = Math.round(y / STEP);

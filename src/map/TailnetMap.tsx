@@ -111,7 +111,7 @@ export function TailnetMap({ status, derp, latency, viewport, selected, onSelect
       const bw = Math.max(...xs) - Math.min(...xs) + 140, bh = Math.max(...ys) - Math.min(...ys) + 120;
       const kFit = Math.min(vw / bw, h / bh);
       const kWorld = Math.min(vw / MAP_W, h / MAP_H);
-      const k = Math.max(kWorld * 0.95, Math.min(kFit, kWorld * 3.2));
+      const k = Math.max(kWorld * 0.95, Math.min(kFit, kWorld * 2.6));
       return { k, x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
     };
 
@@ -142,7 +142,7 @@ export function TailnetMap({ status, derp, latency, viewport, selected, onSelect
 
       // Region points that carry devices light up the land around them.
       const lit = [...new Set(s.nodes.map((n) => n.region))].map((c) => s.regions.get(c)).filter(Boolean).map((r) => toScreen(r!.x, r!.y));
-      const dotR = Math.max(0.7, Math.min(1.9, cam.k * 0.95));
+      const dotR = Math.max(0.6, Math.min(1.5, cam.k * 0.62));
       const glowR = 160;
       for (let i = 0; i < land.length; i += 2) {
         const [x, y] = toScreen(land[i], land[i + 1]);

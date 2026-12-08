@@ -2,7 +2,7 @@ import { useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { GlassButton } from "@/components/liquid-glass";
 import { ping, sendFiles, setExitNode, type PeerStatus, type PingReply, type TailscaleSnapshot } from "@/lib/tailscale";
-import { Copy, Icon, Tag, ago, bytes, connection, ipv4, shortName, useRun } from "@/ui/kit";
+import { Copy, Icon, Tag, ago, bytes, connection, ipv4, osName, shortName, useRun } from "@/ui/kit";
 
 const inTauri = "__TAURI_INTERNALS__" in window;
 
@@ -21,7 +21,7 @@ export function DeviceCard({ ts, peer, onClose }: { ts: TailscaleSnapshot; peer:
       <header className="flex items-start justify-between gap-4 px-6 pb-3 pt-6">
         <div className="min-w-0">
           <h2 className="truncate text-title font-semibold tracking-[-0.01em]">{shortName(peer)}</h2>
-          <div className="mt-1 text-ui text-slate">{peer.OS || "Unknown OS"}{owner ? ` · ${owner.DisplayName || owner.LoginName}` : ""}</div>
+          <div className="mt-1 text-ui text-slate">{osName(peer.OS)}{owner ? ` · ${owner.DisplayName || owner.LoginName}` : ""}</div>
         </div>
         <button type="button" aria-label="Close" onClick={onClose} className="grid size-8 place-items-center rounded-full text-mist hover:bg-white/10 hover:text-fog">
           <Icon.close />

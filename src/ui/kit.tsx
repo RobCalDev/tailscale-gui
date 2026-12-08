@@ -146,6 +146,9 @@ export function ago(iso: string | undefined) {
   return `${Math.round(s / 86400)} days ago`;
 }
 
+const OS: Record<string, string> = { linux: "Linux", windows: "Windows", android: "Android", macos: "macOS", ios: "iOS", freebsd: "FreeBSD", openbsd: "OpenBSD", illumos: "illumos", tvos: "tvOS", js: "Browser" };
+export const osName = (os: string) => (os ? OS[os.toLowerCase()] ?? os : "Unknown OS");
+
 /** The short device name, without the tailnet suffix. */
 export const shortName = (p: PeerStatus) => p.HostName || p.DNSName.split(".")[0];
 

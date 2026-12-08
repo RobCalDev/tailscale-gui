@@ -1,5 +1,58 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+<img src="assets/icon.svg" width="72" height="72" alt="">
 
-# Tailscale GUI
+# Tailnet
 
-Created in [T3 Code](https://t3.codes).
+A frosted-glass desktop app for [Tailscale](https://tailscale.com) on Linux. It puts a live
+map of your tailnet at the centre of the window and gives you every control the local
+Tailscale daemon has, plus a tray icon for the everyday ones.
+
+![Tailnet showing a synthetic tailnet on the map](docs/screenshot-map.png)
+
+- **Map**: the world as a dot grid, DERP relay regions as beacons, and every device
+  grouped around the region it calls home. Ice lines are direct WireGuard paths, dashed
+  amber lines are relayed. Drag to pan, scroll to zoom, double-click to re-centre.
+- **Devices**: search by name, IP, OS or tag; see how each device is reached and how much
+  traffic has passed.
+- **Exit nodes**, **Taildrop**, **Serve / Funnel**, **Network** diagnostics (netcheck,
+  DNS, ping, bug reports) and **Settings** for every `tailscale set` preference, account
+  switching and tailnet lock status.
+- **Tray**: connect, pick an exit node, copy addresses, toggle DNS / routes / shields up.
+  Closing the window keeps the app in the tray.
+
+Not affiliated with Tailscale Inc.
+
+## Requirements
+
+- Linux with `tailscaled` running, and your user set as operator so the app can change
+  settings without sudo:
+
+  ```sh
+  sudo tailscale set --operator=$USER
+  ```
+
+- For the tray on GNOME: the *AppIndicator and KStatusNotifierItem Support* extension
+  (preinstalled on Fedora Workstation as an option in Extensions).
+
+## Build
+
+```sh
+sudo dnf install webkit2gtk4.1-devel libappindicator-gtk3-devel librsvg2-devel rust cargo
+pnpm install
+pnpm tauri build --bundles rpm      # → src-tauri/target/release/bundle/rpm/
+```
+
+Develop with `pnpm tauri dev`. Running `pnpm dev` alone serves the UI in a browser with a
+synthetic mock tailnet, which is handy for UI work.
+
+## How it works
+
+The Rust side is deliberately thin: it runs the `tailscale` CLI (never a shell), streams the
+daemon's IPN bus for live updates, and owns the tray and window. Everything Tailscale-specific
+lives in TypeScript under `src/lib/tailscale/`. See [docs/CONTRACT.md](docs/CONTRACT.md).
+
+Glass controls are [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass) (MIT),
+vendored unchanged in `src/components/liquid-glass/`.
+
+## License
+
+MIT
