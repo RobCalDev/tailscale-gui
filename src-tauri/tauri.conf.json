@@ -30,6 +30,8 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "category": "Network",
+    "shortDescription": "Control Tailscale and watch your tailnet on a radar",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
