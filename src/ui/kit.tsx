@@ -60,7 +60,7 @@ export function Row({ label, description, children, onClick }: { label: ReactNod
     Lists of settings use a light CSS switch; `liquid` is the WebGL glass switch, kept for the one
     hero control (connect), because every liquid switch runs a renderer of its own. */
 export function Toggle({ checked, onChange, disabled, size = "md", liquid, label }: { checked: boolean; onChange(v: boolean): void; disabled?: boolean; size?: "sm" | "md" | "lg"; liquid?: boolean; label?: string }) {
-  if (liquid) return <Switch label="" theme="dark" color="#2b8fd0" size={size} checked={checked} onChange={onChange} disabled={disabled} />;
+  if (liquid) return <Switch label="" theme="dark" color="#1f9d55" size={size} checked={checked} onChange={onChange} disabled={disabled} />;
   return (
     <button
       type="button"

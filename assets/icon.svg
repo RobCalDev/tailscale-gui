@@ -1,26 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <defs>
     <radialGradient id="sky" cx="50%" cy="38%" r="75%">
-      <stop offset="0" stop-color="#1c2a48"/>
-      <stop offset="1" stop-color="#0a0f1c"/>
+      <stop offset="0" stop-color="#0e2418"/>
+      <stop offset="1" stop-color="#030604"/>
     </radialGradient>
     <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/>
       <stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
     <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#8ad8ff" stop-opacity="0.55"/>
-      <stop offset="1" stop-color="#8ad8ff" stop-opacity="0"/>
+      <stop offset="0" stop-color="#5cf08f" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#5cf08f" stop-opacity="0"/>
     </radialGradient>
   </defs>
   <rect x="64" y="64" width="896" height="896" rx="208" fill="url(#sky)"/>
   <circle cx="512" cy="540" r="330" fill="url(#glow)" opacity="0.5"/>
-  <g fill="#e6ecf5">
+  <g fill="#d6f5e1">
     <circle cx="312" cy="312" r="74" opacity="0.22"/>
     <circle cx="512" cy="312" r="74" opacity="0.22"/>
     <circle cx="712" cy="312" r="74" opacity="0.22"/>
     <circle cx="312" cy="512" r="74"/>
-    <circle cx="512" cy="512" r="74" fill="#8ad8ff"/>
+    <circle cx="512" cy="512" r="74" fill="#5cf08f"/>
     <circle cx="712" cy="512" r="74"/>
     <circle cx="312" cy="712" r="74" opacity="0.22"/>
     <circle cx="512" cy="712" r="74"/>

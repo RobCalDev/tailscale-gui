@@ -3,16 +3,17 @@
 # Tailnet
 
 A frosted-glass desktop app for [Tailscale](https://tailscale.com) on Linux. It puts a live
-map of your tailnet at the centre of the window and gives you every control the local
+phosphor radar of your tailnet at the centre of the window and gives you every control the local
 Tailscale daemon has, plus a tray icon for the everyday ones.
 
-![Tailnet showing a synthetic tailnet on the map](docs/screenshot-map.png)
+![Tailnet showing a synthetic tailnet on the radar](docs/screenshot-radar.png)
 
 ![Devices page](docs/screenshot-devices.png)
 
-- **Map**: the world as a dot grid, DERP relay regions as beacons, and every device
-  grouped around the region it calls home. Ice lines are direct WireGuard paths, dashed
-  amber lines are relayed. Drag to pan, scroll to zoom, double-click to re-centre.
+- **Radar**: an old green sonar scope with this device at the centre. Direct peers sit in
+  the inner ring, relayed peers (amber) further out on their relay's bearing with the
+  relay's latency, and offline devices fade at the rim. Scroll or pinch to zoom,
+  double-click to reset, click a contact for its details.
 - **Devices**: search by name, IP, OS or tag; see how each device is reached and how much
   traffic has passed.
 - **Exit nodes**, **Taildrop**, **Serve / Funnel**, **Network** diagnostics (netcheck,

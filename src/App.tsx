@@ -4,7 +4,7 @@ import { listen } from "@tauri-apps/api/event";
 import { GlassTabs } from "@/components/liquid-glass";
 import { GlassToaster } from "@/components/liquid-glass/glass-toast";
 import { useTailscale } from "@/lib/tailscale";
-import { TailnetMap } from "@/map/TailnetMap";
+import { Radar } from "@/map/Radar";
 import { Icon, Mark } from "@/ui/kit";
 import { latencyByCode, useWorld } from "@/ui/world";
 import { Dock } from "@/ui/Dock";
@@ -20,7 +20,7 @@ import { Settings } from "@/pages/Settings";
 export type Page = "map" | "devices" | "exit" | "taildrop" | "serve" | "network" | "settings";
 
 const PAGES: { value: Page; label: string }[] = [
-  { value: "map", label: "Map" },
+  { value: "map", label: "Radar" },
   { value: "devices", label: "Devices" },
   { value: "exit", label: "Exit nodes" },
   { value: "taildrop", label: "Taildrop" },
@@ -57,7 +57,7 @@ export default function App() {
 
   return (
     <div className="relative h-full overflow-hidden">
-      <TailnetMap status={running ? ts.status : null} derp={world.derp} latency={latency} viewport={viewport} selected={selected} onSelect={setSelected} animate={onMap} />
+      <Radar status={running ? ts.status : null} latency={latency} viewport={viewport} selected={selected} onSelect={setSelected} animate={onMap} />
 
       <TitleBar page={page} setPage={setPage} tailnet={ts.status?.CurrentTailnet?.Name} running={running} />
 
@@ -133,10 +133,9 @@ function Legend() {
   );
   return (
     <div className="frost absolute bottom-4 right-4 flex items-center gap-4 rounded-full px-4 py-2 text-caption text-mist">
-      {item("h-px w-5 bg-ice", "Direct")}
-      {item("h-px w-5 border-t border-dashed border-amber", "Relayed")}
-      {item("size-2 rotate-45 border border-amber/70", "DERP region")}
-      {item("size-2 rounded-full border border-slate", "Offline")}
+      {item("size-2 rounded-full bg-ice shadow-[0_0_8px_var(--color-ice)]", "Direct")}
+      {item("size-2 rounded-full bg-amber shadow-[0_0_8px_var(--color-amber)]", "Relayed")}
+      {item("size-2 rounded-full border border-slate", "No contact")}
     </div>
   );
 }
