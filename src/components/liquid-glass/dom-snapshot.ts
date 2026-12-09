@@ -529,6 +529,9 @@ let scratch: HTMLCanvasElement | undefined
  * so content next to a frosted bar does not bleed into it.
  */
 function blurBackdrop(ctx: CanvasRenderingContext2D, box: Box, radius: number, blurPx: number) {
+  // LOCAL PATCH (Tailnet): WebKitGTK has no ctx.filter, so this pass costs ~37 ms per tab switch
+  // and blurs nothing. Skip it where the canvas cannot filter.
+  if (!('filter' in ctx)) return
   const matrix = ctx.getTransform()
   const scale = matrix.a
   // (A context may be scaled a hair differently each way: the engine fits a small picture to its canvas.)

@@ -57,7 +57,7 @@ export default function App() {
 
   return (
     <div className="relative h-full overflow-hidden">
-      <TailnetMap status={running ? ts.status : null} derp={world.derp} latency={latency} viewport={viewport} selected={selected} onSelect={setSelected} />
+      <TailnetMap status={running ? ts.status : null} derp={world.derp} latency={latency} viewport={viewport} selected={selected} onSelect={setSelected} animate={onMap} />
 
       <TitleBar page={page} setPage={setPage} tailnet={ts.status?.CurrentTailnet?.Name} running={running} />
 

@@ -60,8 +60,9 @@ input, textarea, [data-selectable] { user-select: text; }
 /* Sheet glass: a heavy frost over the living map, a light rim on top, a dark rim below. */
 .frost {
   background: linear-gradient(180deg, rgb(28 38 60 / 0.62), rgb(16 22 38 / 0.72));
-  backdrop-filter: blur(28px) saturate(1.5);
-  -webkit-backdrop-filter: blur(28px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  contain: layout paint;
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.1),
     inset 0 0 0 1px rgb(255 255 255 / 0.06),
@@ -77,13 +78,42 @@ input, textarea, [data-selectable] { user-select: text; }
 
 .scroll { overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.14) transparent; }
 
+/* Opacity only: moving the sheet would make every glass control in it re-snapshot each frame. */
 @keyframes sheet-in {
-  from { opacity: 0; transform: translateX(24px); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
-.sheet-in { animation: sheet-in 420ms var(--ease-out) both; }
+.sheet-in { animation: sheet-in 220ms var(--ease-out) both; }
 @media (prefers-reduced-motion: reduce) {
   .sheet-in { animation: none; }
 }
 
 .hover-lift:hover { background-image: linear-gradient(rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.035)); }
+
+/* The settings switch: a frosted track, ice when on, with a glassy knob that slides. */
+.toggle {
+  --w: 46px; --h: 26px; --pad: 3px;
+  position: relative; flex: none; width: var(--w); height: var(--h); border-radius: 999px;
+  background-image: linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.06));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 1px 2px rgb(0 0 0 / 0.35);
+  transition: background-color 240ms var(--ease-out), box-shadow 240ms var(--ease-out);
+  cursor: pointer;
+}
+.toggle[data-size="sm"] { --w: 38px; --h: 22px; }
+.toggle[aria-checked="true"] {
+  background-color: var(--color-ice-deep);
+  background-image: linear-gradient(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0));
+  box-shadow: inset 0 0 0 1px rgb(138 216 255 / 0.45), 0 0 14px -4px rgb(138 216 255 / 0.6);
+}
+.toggle:disabled { opacity: 0.4; cursor: default; }
+.toggle-knob {
+  position: absolute; top: var(--pad); left: var(--pad);
+  width: calc(var(--h) - 2 * var(--pad) + 6px); height: calc(var(--h) - 2 * var(--pad)); border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff, #dfe8f3);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.4), inset 0 -1px 1px rgb(0 0 0 / 0.08);
+  transition: transform 320ms cubic-bezier(0.34, 1.4, 0.5, 1), width 160ms var(--ease-out);
+}
+.toggle:active:not(:disabled) .toggle-knob { width: calc(var(--h) - 2 * var(--pad) + 12px); }
+.toggle[aria-checked="true"] .toggle-knob { transform: translateX(calc(var(--w) - var(--h) - 6px)); }
+.toggle[aria-checked="true"]:active:not(:disabled) .toggle-knob { transform: translateX(calc(var(--w) - var(--h) - 12px)); }
+@media (prefers-reduced-motion: reduce) { .toggle-knob { transition: none; } }

@@ -20,7 +20,7 @@ export function Dock({ ts, compact }: { ts: TailscaleSnapshot; compact: boolean 
           <div className="truncate text-lead font-semibold tracking-[-0.01em]">{shortName(self)}</div>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-3"><Copy value={ipv4(self)} /></div>
         </div>
-        <Toggle size="lg" checked onChange={(on) => !on && void run(down, "Disconnected")} />
+        <Toggle liquid size="lg" checked onChange={(on) => !on && void run(down, "Disconnected")} />
       </div>
       {!compact && (
         <div className="mt-4">

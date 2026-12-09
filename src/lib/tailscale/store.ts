@@ -30,8 +30,25 @@ let readError: string | null = null;
 let inFlight: Promise<void> | undefined;
 let debounce: ReturnType<typeof setTimeout> | undefined;
 
+let lastStatus = "";
+let lastPrefs = "";
+
 function update(patch: Partial<TailscaleSnapshot>) {
-  snapshot = { ...snapshot, ...patch, error: daemonError ?? notifyError ?? listenerError ?? readError };
+  // Polls mostly return what we already have: keep the old objects so nothing re-renders.
+  if (patch.status) {
+    const text = JSON.stringify(patch.status);
+    if (text === lastStatus) delete patch.status;
+    else lastStatus = text;
+  }
+  if (patch.prefs) {
+    const text = JSON.stringify(patch.prefs);
+    if (text === lastPrefs) delete patch.prefs;
+    else lastPrefs = text;
+  }
+  if (patch.health && JSON.stringify(patch.health) === JSON.stringify(snapshot.health)) delete patch.health;
+  const next = { ...snapshot, ...patch, error: daemonError ?? notifyError ?? listenerError ?? readError };
+  if ((Object.keys(next) as (keyof TailscaleSnapshot)[]).every((k) => next[k] === snapshot[k])) return;
+  snapshot = next;
   for (const subscriber of subscribers) subscriber();
 }
 

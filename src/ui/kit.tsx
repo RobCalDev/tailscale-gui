@@ -56,9 +56,25 @@ export function Row({ label, description, children, onClick }: { label: ReactNod
   );
 }
 
-/** The one on/off control: a liquid-glass switch in the app's colours. The label lives in the Row. */
-export function Toggle({ checked, onChange, disabled, size = "md" }: { checked: boolean; onChange(v: boolean): void; disabled?: boolean; size?: "sm" | "md" | "lg" }) {
-  return <Switch label="" theme="dark" color="#2b8fd0" size={size} checked={checked} onChange={onChange} disabled={disabled} />;
+/** The on/off control. The label lives in the Row.
+    Lists of settings use a light CSS switch; `liquid` is the WebGL glass switch, kept for the one
+    hero control (connect), because every liquid switch runs a renderer of its own. */
+export function Toggle({ checked, onChange, disabled, size = "md", liquid, label }: { checked: boolean; onChange(v: boolean): void; disabled?: boolean; size?: "sm" | "md" | "lg"; liquid?: boolean; label?: string }) {
+  if (liquid) return <Switch label="" theme="dark" color="#2b8fd0" size={size} checked={checked} onChange={onChange} disabled={disabled} />;
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      onClick={(e) => { e.stopPropagation(); onChange(!checked); }}
+      className="toggle"
+      data-size={size}
+    >
+      <span className="toggle-knob" />
+    </button>
+  );
 }
 
 /** An address you can click to copy. */

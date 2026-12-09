@@ -38,6 +38,8 @@ type Props = {
   viewport: { left: number; right: number };
   selected: string | null;
   onSelect(id: string | null): void;
+  /** Animate traffic and the pulse. Off while a page covers the map: the map then only redraws when something changes. */
+  animate: boolean;
 };
 
 function hash(s: string) {
@@ -81,7 +83,7 @@ void import("./land-fine.json").then((m) => { fine = m.default as Grid; });
 
 const K_MAX = 40;
 
-export function TailnetMap({ status, derp, latency, viewport, selected, onSelect }: Props) {
+export function TailnetMap({ status, derp, latency, viewport, selected, onSelect, animate }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const nodes = useMemo(() => layoutNodes(status), [status]);
   const regions = useMemo(() => {
@@ -95,14 +97,21 @@ export function TailnetMap({ status, derp, latency, viewport, selected, onSelect
   }, [derp]);
 
   // Everything the draw loop reads lives in a ref, so the loop is started once.
-  const live = useRef({ nodes, regions, latency, viewport, selected, onSelect, hover: null as string | null, user: null as Camera | null });
-  live.current = { ...live.current, nodes, regions, latency, viewport, selected, onSelect };
+  const live = useRef({ nodes, regions, latency, viewport, selected, onSelect, animate, hover: null as string | null, user: null as Camera | null, kick: () => {} });
+  live.current = { ...live.current, nodes, regions, latency, viewport, selected, onSelect, animate };
+  // Any new input wakes the draw loop; it goes back to sleep once nothing moves.
+  useEffect(() => live.current.kick(), [nodes, regions, latency, viewport, selected, animate]);
 
   useEffect(() => {
     const el = canvas.current!;
     const ctx = el.getContext("2d")!;
     let raf = 0;
+    let running = false;
     let cam: Camera | null = null;
+    // The land is drawn into its own canvas and reused until the camera or the lit regions change.
+    const landCanvas = document.createElement("canvas");
+    const landCtx = landCanvas.getContext("2d")!;
+    let landKey = "";
     let t0 = performance.now();
     const pos = new Map<string, [number, number]>();
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -145,30 +154,18 @@ export function TailnetMap({ status, derp, latency, viewport, selected, onSelect
       const cx = (w * (s.viewport.left + s.viewport.right)) / 2;
       const toScreen = (x: number, y: number): [number, number] => [cx + (x - cam!.x) * cam!.k, h / 2 + (y - cam!.y) * cam!.k];
 
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = C.night;
-      ctx.fillRect(0, 0, w, h);
-
       // Region points that carry devices light up the land around them.
       const lit = [...new Set(s.nodes.map((n) => n.region))].map((c) => s.regions.get(c)).filter(Boolean).map((r) => toScreen(r!.x, r!.y));
       // Coarse grid for the world; the fine one once its dots would sit far apart.
       const grid: Grid = fine && (coarse as Grid).step * cam.k > 7 ? fine : (coarse as Grid);
-      const land = grid.dots;
-      const dotR = Math.max(0.6, Math.min(1.6, grid.step * cam.k * 0.15));
-      const glowR = 160;
-      for (let i = 0; i < land.length; i += 2) {
-        const [x, y] = toScreen(land[i], land[i + 1]);
-        if (x < -4 || y < -4 || x > w + 4 || y > h + 4) continue;
-        let glow = 0;
-        for (const [lx, ly] of lit) {
-          const d = Math.hypot(x - lx, y - ly);
-          if (d < glowR) glow = Math.max(glow, 1 - d / glowR);
-        }
-        ctx.fillStyle = rgba(C.land, 0.38 + glow * 0.5);
-        ctx.beginPath();
-        ctx.arc(x, y, dotR, 0, Math.PI * 2);
-        ctx.fill();
+      const key = [w, h, dpr, cam.k.toFixed(3), cam.x.toFixed(2), cam.y.toFixed(2), cx, grid.step, lit.map((p) => p.map(Math.round).join(",")).join(";")].join("|");
+      if (key !== landKey) {
+        landKey = key;
+        drawLand(landCanvas, landCtx, grid, toScreen, lit, w, h, dpr, cam.k);
       }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(landCanvas, 0, 0);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       // Device positions in screen space: around their region, then pushed apart where
       // neighbouring regions' clusters overlap, eased over frames so nothing jitters.
@@ -194,9 +191,12 @@ export function TailnetMap({ status, derp, latency, viewport, selected, onSelect
       }
       const ease = reduced ? 1 : 1 - Math.pow(0.001, dt / 1000);
       const next = new Map<string, [number, number]>();
+      let settling = false;
       for (const [id, x, y] of want) {
         const prev = pos.get(id);
-        next.set(id, prev ? [prev[0] + (x - prev[0]) * ease, prev[1] + (y - prev[1]) * ease] : [x, y]);
+        const nx = prev ? prev[0] + (x - prev[0]) * ease : x, ny = prev ? prev[1] + (y - prev[1]) * ease : y;
+        if (Math.abs(nx - x) + Math.abs(ny - y) > 0.3) settling = true;
+        next.set(id, [nx, ny]);
       }
       pos.clear();
       for (const [k, v] of next) pos.set(k, v);
@@ -251,7 +251,7 @@ export function TailnetMap({ status, derp, latency, viewport, selected, onSelect
           }
           ctx.stroke();
           ctx.setLineDash([]);
-          if (n.peer.Active && !reduced) {
+          if (n.peer.Active && !reduced && s.animate) {
             const phase = (time * 0.35 + hash(n.id)) % 1;
             for (const off of [0, 0.5]) {
               const u = (phase + off) % 1;
@@ -272,7 +272,7 @@ export function TailnetMap({ status, derp, latency, viewport, selected, onSelect
         const [x, y] = pos.get(n.id)!;
         const hi = s.selected === n.id || s.hover === n.id;
         if (n.self) {
-          const pulse = reduced ? 0.5 : (time * 0.6) % 1;
+          const pulse = reduced || !s.animate ? 0.35 : (time * 0.6) % 1;
           ctx.strokeStyle = rgba(C.ice, 0.5 * (1 - pulse));
           ctx.lineWidth = 1.2;
           ctx.beginPath();
@@ -349,9 +349,20 @@ export function TailnetMap({ status, derp, latency, viewport, selected, onSelect
       }
       ctx.textAlign = "left";
 
+      const moving = Math.abs(goal.k - cam.k) / goal.k > 0.001 || Math.abs(goal.x - cam.x) * cam.k > 0.3 || Math.abs(goal.y - cam.y) * cam.k > 0.3;
+      if ((s.animate && !reduced) || moving || settling) raf = requestAnimationFrame(frame);
+      else running = false;
+    };
+    const kick = () => {
+      if (running) return;
+      running = true;
+      t0 = performance.now();
       raf = requestAnimationFrame(frame);
     };
-    raf = requestAnimationFrame(frame);
+    live.current.kick = kick;
+    kick();
+    const resize = new ResizeObserver(kick);
+    resize.observe(el);
 
     const hit = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
@@ -373,10 +384,12 @@ export function TailnetMap({ status, derp, latency, viewport, selected, onSelect
           live.current.user = { k: cam.k, x: cam.x - dx / cam.k, y: cam.y - dy / cam.k };
           cam = { ...live.current.user };
           drag.x = e.clientX; drag.y = e.clientY;
+          kick();
         }
         return;
       }
       const h = hit(e);
+      if (h !== live.current.hover) kick();
       live.current.hover = h;
       el.style.cursor = h ? "pointer" : "grab";
     };
@@ -393,6 +406,7 @@ export function TailnetMap({ status, derp, latency, viewport, selected, onSelect
       const wx = cam.x + (mx - cx) / cam.k, wy = cam.y + (my - cy) / cam.k;
       cam = { k, x: wx - (mx - cx) / k, y: wy - (my - cy) / k };
       s.user = { ...cam };
+      kick();
     };
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
@@ -410,7 +424,7 @@ export function TailnetMap({ status, derp, latency, viewport, selected, onSelect
           else pinchK = 0;
         })
       : null;
-    const reset = () => { live.current.user = null; };
+    const reset = () => { live.current.user = null; kick(); };
     el.addEventListener("pointerdown", down);
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerup", up);
@@ -418,6 +432,7 @@ export function TailnetMap({ status, derp, latency, viewport, selected, onSelect
     el.addEventListener("dblclick", reset);
     return () => {
       cancelAnimationFrame(raf);
+      resize.disconnect();
       void unPinch?.then((f) => f());
       el.removeEventListener("pointerdown", down);
       el.removeEventListener("pointermove", move);
@@ -428,6 +443,41 @@ export function TailnetMap({ status, derp, latency, viewport, selected, onSelect
   }, []);
 
   return <canvas ref={canvas} className="absolute inset-0 size-full touch-none" aria-label="Map of your tailnet" role="img" />;
+}
+
+/** Paints the land dots: grouped into a few brightness steps so each step is one path and one fill. */
+function drawLand(
+  canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, grid: Grid,
+  toScreen: (x: number, y: number) => [number, number], lit: [number, number][],
+  w: number, h: number, dpr: number, k: number,
+) {
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = C.night;
+  ctx.fillRect(0, 0, w, h);
+  const STEPS = 6, glowR = 160;
+  const r = Math.max(0.6, Math.min(1.6, grid.step * k * 0.15));
+  const paths = Array.from({ length: STEPS }, () => new Path2D());
+  const dots = grid.dots;
+  for (let i = 0; i < dots.length; i += 2) {
+    const [x, y] = toScreen(dots[i], dots[i + 1]);
+    if (x < -4 || y < -4 || x > w + 4 || y > h + 4) continue;
+    let glow = 0;
+    for (const [lx, ly] of lit) {
+      const dx = x - lx, dy = y - ly;
+      if (Math.abs(dx) < glowR && Math.abs(dy) < glowR) glow = Math.max(glow, 1 - Math.hypot(dx, dy) / glowR);
+    }
+    const p = paths[Math.min(STEPS - 1, Math.floor(glow * STEPS))];
+    p.moveTo(x + r, y);
+    p.arc(x, y, r, 0, Math.PI * 2);
+  }
+  paths.forEach((p, i) => {
+    ctx.fillStyle = rgba(C.land, 0.38 + ((i + 0.5) / STEPS) * 0.5);
+    ctx.fill(p);
+  });
 }
 
 type P = [number, number];
