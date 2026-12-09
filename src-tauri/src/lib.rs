@@ -34,6 +34,8 @@ pub fn run() {
         .setup(|app| {
             let handle = app.handle();
             let refresh = tray::start(handle)?;
+            #[cfg(target_os = "linux")]
+            window::capture_pinch(handle);
             if !std::env::args_os().any(|arg| arg == "--hidden") {
                 window::show(handle)?;
             }

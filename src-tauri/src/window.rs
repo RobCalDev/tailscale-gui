@@ -77,3 +77,40 @@ pub(crate) fn notify_taildrop(app: &AppHandle, waiting: crate::bus::WaitingFiles
         eprintln!("show Taildrop notification: {err}");
     }
 }
+
+/// WebKitGTK zooms the whole page on a touchpad pinch and has no setting to turn that off.
+/// Catch the pinch on the webview's GTK `event` signal, which runs before WebKit's own
+/// handler, and hand it to the UI as `ui://pinch` so only the map zooms.
+#[cfg(target_os = "linux")]
+pub(crate) fn capture_pinch(app: &AppHandle) {
+    use gtk::{gdk, glib, prelude::*};
+    use tauri::Emitter;
+
+    let Some(window) = app.get_webview_window("main") else { return };
+    let app = app.clone();
+    let result = window.with_webview(move |webview| {
+        webview.inner().connect_event(move |_, event| {
+            if event.event_type() != gdk::EventType::TouchpadPinch {
+                return glib::Propagation::Proceed;
+            }
+            if let Some(pinch) = event.downcast_ref::<gdk::EventTouchpadPinch>() {
+                // GdkTouchpadGesturePhase: 0 begin, 1 update, 2 end, 3 cancel. The gdk crate's
+                // own accessor reads it as a bool, so take the raw field.
+                let phase = match pinch.as_ref().phase as i32 {
+                    0 => "begin",
+                    1 => "update",
+                    _ => "end",
+                };
+                let (x, y) = pinch.position();
+                let payload = serde_json::json!({ "phase": phase, "scale": pinch.scale(), "x": x, "y": y });
+                if let Err(err) = app.emit("ui://pinch", payload) {
+                    eprintln!("emit pinch: {err}");
+                }
+            }
+            glib::Propagation::Stop
+        });
+    });
+    if let Err(err) = result {
+        eprintln!("capture pinch: {err}");
+    }
+}

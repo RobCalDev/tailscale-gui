@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { DerpMap, PeerStatus, Status } from "@/lib/tailscale";
-import land from "./land.json";
+import coarse from "./land.json";
+import { listen } from "@tauri-apps/api/event";
 import { MAP_H, MAP_W, project } from "./projection";
 
 /* The map is the ground of the whole app: the world as Tailscale's dot grid, DERP relay
@@ -72,6 +73,13 @@ export function layoutNodes(status: Status | null): MapNode[] {
 }
 
 type Camera = { x: number; y: number; k: number };
+type Grid = { step: number; dots: number[] };
+
+/** The finer dot grid is only needed once you zoom in; load it after first paint. */
+let fine: Grid | null = null;
+void import("./land-fine.json").then((m) => { fine = m.default as Grid; });
+
+const K_MAX = 40;
 
 export function TailnetMap({ status, derp, latency, viewport, selected, onSelect }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -108,10 +116,11 @@ export function TailnetMap({ status, derp, latency, viewport, selected, onSelect
       const vw = right - left;
       if (!pts.length) return { k: Math.min(vw / MAP_W, h / MAP_H) * 0.95, x: MAP_W / 2, y: MAP_H / 2 };
       const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
-      const bw = Math.max(...xs) - Math.min(...xs) + 140, bh = Math.max(...ys) - Math.min(...ys) + 120;
-      const kFit = Math.min(vw / bw, h / bh);
+      // Fit the regions in use, leaving room in screen pixels for the device clusters and names.
+      const bw = Math.max(18, Math.max(...xs) - Math.min(...xs)), bh = Math.max(12, Math.max(...ys) - Math.min(...ys));
+      const kFit = Math.min((vw - 440) / bw, (h - 380) / bh);
       const kWorld = Math.min(vw / MAP_W, h / MAP_H);
-      const k = Math.max(kWorld * 0.95, Math.min(kFit, kWorld * 2.6));
+      const k = Math.max(kWorld * 0.95, Math.min(kFit, kWorld * 5));
       return { k, x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
     };
 
@@ -142,7 +151,10 @@ export function TailnetMap({ status, derp, latency, viewport, selected, onSelect
 
       // Region points that carry devices light up the land around them.
       const lit = [...new Set(s.nodes.map((n) => n.region))].map((c) => s.regions.get(c)).filter(Boolean).map((r) => toScreen(r!.x, r!.y));
-      const dotR = Math.max(0.6, Math.min(1.5, cam.k * 0.62));
+      // Coarse grid for the world; the fine one once its dots would sit far apart.
+      const grid: Grid = fine && (coarse as Grid).step * cam.k > 7 ? fine : (coarse as Grid);
+      const land = grid.dots;
+      const dotR = Math.max(0.6, Math.min(1.6, grid.step * cam.k * 0.15));
       const glowR = 160;
       for (let i = 0; i < land.length; i += 2) {
         const [x, y] = toScreen(land[i], land[i + 1]);
@@ -372,12 +384,32 @@ export function TailnetMap({ status, derp, latency, viewport, selected, onSelect
       if (drag && !drag.moved) live.current.onSelect(hit(e));
       drag = null;
     };
+    // Zoom keeping the point under the cursor still. Applied at once, not eased: it follows the hand.
+    const zoomAt = (mx: number, my: number, k: number) => {
+      if (!cam) return;
+      const s = live.current;
+      k = Math.max(0.3, Math.min(K_MAX, k));
+      const cx = (el.clientWidth * (s.viewport.left + s.viewport.right)) / 2, cy = el.clientHeight / 2;
+      const wx = cam.x + (mx - cx) / cam.k, wy = cam.y + (my - cy) / cam.k;
+      cam = { k, x: wx - (mx - cx) / k, y: wy - (my - cy) / k };
+      s.user = { ...cam };
+    };
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
       if (!cam) return;
-      const k = Math.max(0.3, Math.min(8, cam.k * Math.exp(-e.deltaY * 0.0015)));
-      live.current.user = { ...cam, k };
+      const r = el.getBoundingClientRect();
+      zoomAt(e.clientX - r.left, e.clientY - r.top, cam.k * Math.exp(-e.deltaY * 0.0015));
     };
+    // Touchpad pinch arrives from Rust (WebKitGTK would otherwise zoom the whole window).
+    let pinchK = 0;
+    const unPinch = "__TAURI_INTERNALS__" in window
+      ? listen<{ phase: string; scale: number; x: number; y: number }>("ui://pinch", ({ payload: p }) => {
+          if (!cam) return;
+          if (p.phase === "begin") pinchK = cam.k;
+          else if (p.phase === "update" && pinchK) zoomAt(p.x, p.y, pinchK * p.scale);
+          else pinchK = 0;
+        })
+      : null;
     const reset = () => { live.current.user = null; };
     el.addEventListener("pointerdown", down);
     el.addEventListener("pointermove", move);
@@ -386,6 +418,7 @@ export function TailnetMap({ status, derp, latency, viewport, selected, onSelect
     el.addEventListener("dblclick", reset);
     return () => {
       cancelAnimationFrame(raf);
+      void unPinch?.then((f) => f());
       el.removeEventListener("pointerdown", down);
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerup", up);

@@ -3658,6 +3658,7 @@ dependencies = [
 name = "tailnet"
 version = "0.1.0"
 dependencies = [
+ "gtk",
  "http-body-util",
  "hyper",
  "hyper-util",
