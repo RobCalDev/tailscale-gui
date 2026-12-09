@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { GlassButton } from "@/components/liquid-glass";
 import { setExitNode, setPref, suggestExitNode, type PeerStatus, type TailscaleSnapshot } from "@/lib/tailscale";
-import { Empty, Row, Section, Sheet, Tag, Toggle, connection, ipv4, shortName, useRun } from "@/ui/kit";
+import { Empty, Row, Section, Sheet, Tag, Toggle, connection, ipv4, shortName, useRun, Button } from "@/ui/kit";
 
 /* Route internet traffic through another device, or offer this one to the tailnet. */
 export function ExitNodes({ ts }: { ts: TailscaleSnapshot }) {
@@ -47,9 +46,9 @@ export function ExitNodes({ ts }: { ts: TailscaleSnapshot }) {
         >
           {offline ? <Tag tone="rose">Offline</Tag> : current && <Tag tone="ice">In use</Tag>}
           {ts.prefs?.["exit-node"] && (
-            <GlassButton size="sm" disabled={busy} onClick={() => use("", "")}>
+            <Button size="sm" disabled={busy} onClick={() => use("", "")}>
               Stop using exit node
-            </GlassButton>
+            </Button>
           )}
         </Row>
       </Section>
@@ -60,9 +59,9 @@ export function ExitNodes({ ts }: { ts: TailscaleSnapshot }) {
             {pick.ExitNode ? (
               <Tag tone="ice">In use</Tag>
             ) : (
-              <GlassButton size="sm" disabled={busy || !pick.Online} onClick={() => use(ipv4(pick), shortName(pick))}>
+              <Button size="sm" disabled={busy || !pick.Online} onClick={() => use(ipv4(pick), shortName(pick))}>
                 Use
-              </GlassButton>
+              </Button>
             )}
           </Row>
         </Section>
@@ -110,9 +109,9 @@ function NodeRow({ p, busy, onUse }: { p: PeerStatus; busy: boolean; onUse(): vo
           <Tag tone="ice">In use</Tag>
         ) : (
           p.Online && (
-            <GlassButton size="sm" disabled={busy} onClick={onUse}>
+            <Button size="sm" disabled={busy} onClick={onUse}>
               Use
-            </GlassButton>
+            </Button>
           )
         )}
       </Row>

@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
-import { GlassButton } from "@/components/liquid-glass";
 import { ping, sendFiles, setExitNode, type PeerStatus, type PingReply, type TailscaleSnapshot } from "@/lib/tailscale";
-import { Copy, Icon, Tag, ago, bytes, connection, ipv4, osName, shortName, useRun } from "@/ui/kit";
+import { Copy, Icon, Tag, ago, bytes, connection, ipv4, osName, shortName, useRun, Button } from "@/ui/kit";
 
 const inTauri = "__TAURI_INTERNALS__" in window;
 
@@ -50,16 +49,16 @@ export function DeviceCard({ ts, peer, onClose }: { ts: TailscaleSnapshot; peer:
 
         {!self && (
           <div className="flex flex-wrap gap-2">
-            <GlassButton size="sm" icon={<Icon.ping />} disabled={busy || !peer.Online} onClick={() => void run(async () => setPings(await ping(ipv4(peer), 4)))}>
+            <Button size="sm" icon={<Icon.ping />} disabled={busy || !peer.Online} onClick={() => void run(async () => setPings(await ping(ipv4(peer), 4)))}>
               {busy ? "Pinging" : "Ping"}
-            </GlassButton>
+            </Button>
             {peer.ExitNodeOption && (
-              <GlassButton size="sm" icon={<Icon.exit />} disabled={!peer.Online} onClick={() => void run(() => setExitNode(peer.ExitNode ? "" : ipv4(peer)), peer.ExitNode ? "Exit node off" : `Routing through ${shortName(peer)}`)}>
+              <Button size="sm" icon={<Icon.exit />} disabled={!peer.Online} onClick={() => void run(() => setExitNode(peer.ExitNode ? "" : ipv4(peer)), peer.ExitNode ? "Exit node off" : `Routing through ${shortName(peer)}`)}>
                 {peer.ExitNode ? "Stop using as exit" : "Use as exit node"}
-              </GlassButton>
+              </Button>
             )}
             {inTauri && peer.Online && (
-              <GlassButton size="sm" icon={<Icon.send />} onClick={() => void run(async () => {
+              <Button size="sm" icon={<Icon.send />} onClick={() => void run(async () => {
                 const picked = await open({ multiple: true, directory: false });
                 const paths = picked ? (Array.isArray(picked) ? picked : [picked]) : [];
                 if (paths.length) {
@@ -68,7 +67,7 @@ export function DeviceCard({ ts, peer, onClose }: { ts: TailscaleSnapshot; peer:
                 }
               }, undefined)}>
                 Send files
-              </GlassButton>
+              </Button>
             )}
           </div>
         )}

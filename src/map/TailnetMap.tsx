@@ -112,6 +112,7 @@ export function TailnetMap({ status, derp, latency, viewport, selected, onSelect
     const landCanvas = document.createElement("canvas");
     const landCtx = landCanvas.getContext("2d")!;
     let landKey = "";
+    let landCam: { k: number; x: number; y: number; cx: number; w: number; h: number } | null = null;
     let t0 = performance.now();
     const pos = new Map<string, [number, number]>();
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -159,11 +160,21 @@ export function TailnetMap({ status, derp, latency, viewport, selected, onSelect
       // Coarse grid for the world; the fine one once its dots would sit far apart.
       const grid: Grid = fine && (coarse as Grid).step * cam.k > 7 ? fine : (coarse as Grid);
       const key = [w, h, dpr, cam.k.toFixed(3), cam.x.toFixed(2), cam.y.toFixed(2), cx, grid.step, lit.map((p) => p.map(Math.round).join(",")).join(";")].join("|");
-      if (key !== landKey) {
+      // While the camera eases, move the last land picture instead of repainting it; repaint once
+      // it settles, or when it has been stretched too far to stay crisp.
+      const easing = Math.abs(goal.k - cam.k) / goal.k > 0.001 || Math.abs(goal.x - cam.x) * cam.k > 0.3 || Math.abs(goal.y - cam.y) * cam.k > 0.3;
+      const stretch = landCam ? cam.k / landCam.k : 0;
+      if (key !== landKey && (!easing || !landCam || stretch < 0.7 || stretch > 1.4 || landCam.w !== w || landCam.h !== h)) {
         landKey = key;
+        landCam = { k: cam.k, x: cam.x, y: cam.y, cx, w, h };
         drawLand(landCanvas, landCtx, grid, toScreen, lit, w, h, dpr, cam.k);
       }
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      const lc = landCam!;
+      const sc = cam.k / lc.k;
+      // A land pixel p (css px) sits at screen  sc·p + cx + (lc.x − cam.x)·k − lc.cx·sc  (same for y with h/2).
+      ctx.setTransform(sc, 0, 0, sc, (cx + (lc.x - cam.x) * cam.k - lc.cx * sc) * dpr, (h / 2 + (lc.y - cam.y) * cam.k - (lc.h / 2) * sc) * dpr);
+      ctx.fillStyle = C.night;
+      ctx.fillRect(-w * dpr, -h * dpr, w * dpr * 3, h * dpr * 3);
       ctx.drawImage(landCanvas, 0, 0);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 

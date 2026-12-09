@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { GlassButton } from "@/components/liquid-glass";
 import { createConfirm, GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle } from "@/components/liquid-glass/glass-dialog";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { GlassSelect } from "@/components/liquid-glass/glass-select";
 import { accounts, lockStatus, login, logout, setPref, switchAccount, version, type Prefs, type TailscaleSnapshot } from "@/lib/tailscale";
-import { Copy, Icon, Row, Section, Sheet, Tag, Toggle, useRun } from "@/ui/kit";
+import { Copy, Icon, Row, Section, Sheet, Tag, Toggle, useRun, Button } from "@/ui/kit";
 
 const inTauri = "__TAURI_INTERNALS__" in window;
 const open = (url: string) => (inTauri ? openUrl(url) : void window.open(url));
@@ -90,11 +89,11 @@ export function Settings({ ts }: { ts: TailscaleSnapshot }) {
       <Section title="This device">
         <Row label="Device name" description="How it appears in your tailnet. Leave empty to use the system name.">
           <GlassInput aria-label="Device name" size="sm" className="w-48" placeholder={self?.HostName} value={name} onValueChange={setName} />
-          <GlassButton size="sm" disabled={busy || name.trim() === (p?.hostname ?? "")} onClick={() => void save("hostname", name.trim(), "Renamed")}>Rename</GlassButton>
+          <Button size="sm" disabled={busy || name.trim() === (p?.hostname ?? "")} onClick={() => void save("hostname", name.trim(), "Renamed")}>Rename</Button>
         </Row>
         <Row label="Advertise subnet routes" description="Share local networks with the tailnet. Separate with commas.">
           <GlassInput aria-label="Subnet routes" size="sm" className="w-48 font-mono" placeholder="192.168.1.0/24" value={routes} onValueChange={setRoutes} />
-          <GlassButton size="sm" disabled={busy || routes === (p?.["advertise-routes"] ?? "")} onClick={() => void saveRoutes()}>Save</GlassButton>
+          <Button size="sm" disabled={busy || routes === (p?.["advertise-routes"] ?? "")} onClick={() => void saveRoutes()}>Save</Button>
         </Row>
         {toggle("advertise-connector", "Advertise app connector", "Route traffic for domains your admin assigns to app connectors.")}
         {toggle("advertise-exit-node", "Offer as exit node", "Let other devices send their internet traffic through this one.", {
@@ -130,22 +129,22 @@ export function Settings({ ts }: { ts: TailscaleSnapshot }) {
         {accts?.map((a) => (
           <Row key={a.id} label={a.tailnet} description={a.account}>
             {a.active ? <Tag tone="ice">Current</Tag> : (
-              <GlassButton size="sm" disabled={busy} onClick={() => void run(async () => { await switchAccount(a.id); await ts.refresh(); reloadAccts(); }, `Switched to ${a.tailnet}`)}>Switch</GlassButton>
+              <Button size="sm" disabled={busy} onClick={() => void run(async () => { await switchAccount(a.id); await ts.refresh(); reloadAccts(); }, `Switched to ${a.tailnet}`)}>Switch</Button>
             )}
           </Row>
         ))}
         <Row label="Add another account" description="Sign in to a different tailnet. You can switch between them here.">
-          <GlassButton size="sm" icon={<Icon.plus />} iconPosition="start" disabled={busy} onClick={() => void run(async () => {
+          <Button size="sm" icon={<Icon.plus />} iconPosition="start" disabled={busy} onClick={() => void run(async () => {
             const url = await login();
             if (url) await open(url);
             reloadAccts();
-          })}>Add account</GlassButton>
+          })}>Add account</Button>
         </Row>
         <Row label="Log out" description="Sign this device out of the current tailnet.">
-          <GlassButton size="sm" disabled={busy} onClick={async () => {
+          <Button size="sm" disabled={busy} onClick={async () => {
             if (await confirm({ title: "Log out?", body: "You'll need to sign in again to reach your tailnet.", verb: "Log out" }))
               void run(async () => { await logout(); await ts.refresh(); });
-          }}>Log out</GlassButton>
+          }}>Log out</Button>
         </Row>
       </Section>
 
@@ -168,7 +167,7 @@ export function Settings({ ts }: { ts: TailscaleSnapshot }) {
           })} />
         </Row>
         <Row label="Admin console" description="Manage users, access rules and devices for the whole tailnet.">
-          <GlassButton size="sm" icon={<Icon.link />} iconPosition="start" onClick={() => void run(async () => open("https://login.tailscale.com/admin"))}>Open</GlassButton>
+          <Button size="sm" icon={<Icon.link />} iconPosition="start" onClick={() => void run(async () => open("https://login.tailscale.com/admin"))}>Open</Button>
         </Row>
       </Section>
 

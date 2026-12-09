@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-import { GlassButton } from "@/components/liquid-glass";
 import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle, createConfirm } from "@/components/liquid-glass/glass-dialog";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { toast } from "@/components/liquid-glass/glass-toast";
 import { funnelAdd, funnelRemove, serveAdd, serveRemove, serveReset, serveStatus, type ServeStatus, type TailscaleSnapshot } from "@/lib/tailscale";
-import { Copy, Empty, Section, Sheet, Tag, useRun } from "@/ui/kit";
+import { Copy, Empty, Section, Sheet, Tag, useRun, Button } from "@/ui/kit";
 
 const askReset = createConfirm();
 
@@ -66,9 +65,9 @@ export function Serve({ ts: _ts }: { ts: TailscaleSnapshot }) {
       title="Serve"
       description="Share a local service with your tailnet, or with the whole internet through Funnel."
       actions={
-        <GlassButton size="sm" disabled={busy || !served.length} onClick={() => void stopAll()}>
+        <Button size="sm" disabled={busy || !served.length} onClick={() => void stopAll()}>
           Stop all
-        </GlassButton>
+        </Button>
       }
     >
       <Section title="Share a service" hint="Served over HTTPS on port 443">
@@ -82,12 +81,12 @@ export function Serve({ ts: _ts }: { ts: TailscaleSnapshot }) {
             onKeyDown={(e) => e.key === "Enter" && share(false)}
             className="min-w-0 flex-1"
           />
-          <GlassButton size="sm" disabled={busy || !target.trim()} onClick={() => share(false)}>
+          <Button size="sm" disabled={busy || !target.trim()} onClick={() => share(false)}>
             Share on tailnet
-          </GlassButton>
-          <GlassButton size="sm" disabled={busy || !target.trim()} onClick={() => share(true)}>
+          </Button>
+          <Button size="sm" disabled={busy || !target.trim()} onClick={() => share(true)}>
             Share publicly
-          </GlassButton>
+          </Button>
         </div>
       </Section>
 
@@ -108,13 +107,13 @@ export function Serve({ ts: _ts }: { ts: TailscaleSnapshot }) {
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 {e.funnel ? <Tag tone="amber">Public on the internet</Tag> : <Tag>Tailnet only</Tag>}
-                <GlassButton
+                <Button
                   size="sm"
                   disabled={busy}
                   onClick={() => mutate(() => (e.funnel ? funnelRemove : serveRemove)(e.port), "Stopped sharing")}
                 >
                   Stop sharing
-                </GlassButton>
+                </Button>
               </div>
             </div>
           ))}

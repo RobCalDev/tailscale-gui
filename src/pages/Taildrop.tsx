@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { downloadDir } from "@tauri-apps/api/path";
 import { open } from "@tauri-apps/plugin-dialog";
-import { GlassButton } from "@/components/liquid-glass";
 import { toast } from "@/components/liquid-glass/glass-toast";
 import { fileTargets, receiveFiles, sendFiles, type FileTarget, type TailscaleSnapshot } from "@/lib/tailscale";
-import { Copy, Empty, Icon, Row, Section, Sheet, Tag, useRun } from "@/ui/kit";
+import { Copy, Empty, Icon, Row, Section, Sheet, Tag, useRun, Button } from "@/ui/kit";
 
 const inTauri = "__TAURI_INTERNALS__" in window;
 const desktopOnly = "Available in the desktop app";
@@ -48,21 +47,21 @@ export function Taildrop({ ts }: { ts: TailscaleSnapshot }) {
       title="Taildrop"
       description="Send files to your devices, and receive files they send you."
       actions={
-        <GlassButton size="sm" icon={<Icon.refresh />} iconPosition="start" disabled={busy} onClick={load}>
+        <Button size="sm" icon={<Icon.refresh />} iconPosition="start" disabled={busy} onClick={load}>
           Refresh
-        </GlassButton>
+        </Button>
       }
     >
       <Section title="Receive">
         {ts.filesWaiting ? (
           <Row label="Files are waiting" description="Another device sent files here. Save them to keep them.">
-            <GlassButton size="sm" disabled={busy} onClick={() => save(downloads)}>
+            <Button size="sm" disabled={busy} onClick={() => save(downloads)}>
               Save to Downloads
-            </GlassButton>
+            </Button>
             <span title={inTauri ? undefined : desktopOnly}>
-              <GlassButton size="sm" disabled={busy || !inTauri} onClick={() => save(folder)}>
+              <Button size="sm" disabled={busy || !inTauri} onClick={() => save(folder)}>
                 Choose folder…
-              </GlassButton>
+              </Button>
             </span>
           </Row>
         ) : (
@@ -86,9 +85,9 @@ export function Taildrop({ ts }: { ts: TailscaleSnapshot }) {
               <div className="flex items-center gap-2 justify-self-end">
                 <Status t={t} />
                 <span title={inTauri ? undefined : desktopOnly}>
-                  <GlassButton size="sm" icon={<Icon.send />} iconPosition="start" disabled={busy || !inTauri || t.online === false} onClick={() => send(t)}>
+                  <Button size="sm" icon={<Icon.send />} iconPosition="start" disabled={busy || !inTauri || t.online === false} onClick={() => send(t)}>
                     Send files…
-                  </GlassButton>
+                  </Button>
                 </span>
               </div>
             </div>

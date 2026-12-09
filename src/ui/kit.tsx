@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { toast } from "@/components/liquid-glass/glass-toast";
 import { Switch } from "@/components/liquid-glass/controls/Switch";
@@ -73,6 +73,18 @@ export function Toggle({ checked, onChange, disabled, size = "md", liquid, label
       data-size={size}
     >
       <span className="toggle-knob" />
+    </button>
+  );
+}
+
+/** The action button inside sheets: a frosted pill in plain CSS. Liquid glass is kept for the
+    tabs, the dock and form fields; a glass button per row made every page re-snapshot the screen. */
+export function Button({ icon, iconPosition = "start", size: _size, className = "", children, ...rest }: { icon?: ReactNode; iconPosition?: "start" | "end"; size?: "sm" } & ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button type="button" className={`pill ${className}`} {...rest}>
+      {iconPosition === "start" && icon}
+      {children}
+      {iconPosition === "end" && icon}
     </button>
   );
 }

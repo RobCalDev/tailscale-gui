@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { GlassButton } from "@/components/liquid-glass";
 import { GlassSelect } from "@/components/liquid-glass/glass-select";
 import { bugreport, dnsStatus, ping, type DnsStatus, type PingReply, type TailscaleSnapshot } from "@/lib/tailscale";
-import { Copy, Icon, Row, Section, Sheet, Tag, ipv4, shortName, useRun } from "@/ui/kit";
+import { Copy, Icon, Row, Section, Sheet, Tag, ipv4, shortName, useRun, Button } from "@/ui/kit";
 import { latencyByCode, recheck, useWorld } from "@/ui/world";
 
 /* How this device reaches the internet and the tailnet. Read-mostly diagnostics. */
@@ -30,9 +29,9 @@ export function Network({ ts }: { ts: TailscaleSnapshot }) {
       title="Network"
       description="How this device reaches the internet and your tailnet."
       actions={
-        <GlassButton size="sm" icon={<Icon.refresh />} disabled={world.checking} onClick={() => void run(recheck)}>
+        <Button size="sm" icon={<Icon.refresh />} disabled={world.checking} onClick={() => void run(recheck)}>
           {world.checking ? "Checking" : "Run check again"}
-        </GlassButton>
+        </Button>
       }
     >
       <Section title="Connectivity" hint={nc ? `Checked ${new Date(nc.Now).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : undefined}>
@@ -131,9 +130,9 @@ function PingDevice({ ts }: { ts: TailscaleSnapshot }) {
       <Row label="Device" description={peers.length ? "Shows whether the path is direct or relayed." : "No other devices are online."}>
         <GlassSelect label={<span className="sr-only">Device to ping</span>} className="w-52! gap-0!" placeholder="Choose a device" value={id} onValueChange={(v) => { setId(v); setPings(null); }}
           options={peers.map((p) => ({ value: p.ID, label: shortName(p) }))} />
-        <GlassButton size="sm" icon={<Icon.ping />} disabled={busy || !target} onClick={() => target && void run(async () => setPings(await ping(ipv4(target), 4)))}>
+        <Button size="sm" icon={<Icon.ping />} disabled={busy || !target} onClick={() => target && void run(async () => setPings(await ping(ipv4(target), 4)))}>
           {busy ? "Pinging" : "Ping"}
-        </GlassButton>
+        </Button>
       </Row>
       {pings && (
         <ol className="space-y-1 px-4 py-3 font-mono text-caption">
@@ -158,9 +157,9 @@ function BugReport() {
   return (
     <Section title="Support">
       <Row label="Bug report" description="Marks your logs so Tailscale support can find them.">
-        <GlassButton size="sm" disabled={busy} onClick={() => void run(async () => setId(await bugreport()), "Bug report created")}>
+        <Button size="sm" disabled={busy} onClick={() => void run(async () => setId(await bugreport()), "Bug report created")}>
           {busy ? "Creating" : id ? "Create another" : "Create bug report"}
-        </GlassButton>
+        </Button>
       </Row>
       {id && (
         <div className="px-4 py-3">
